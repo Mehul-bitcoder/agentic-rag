@@ -1,0 +1,121 @@
+# Category mapping based on actual Excel data - main categories and sub categories
+# This file contains the mapping between user-friendly category names and actual product categories
+# Used by the LLM to understand what categories are available for retrieval
+
+category_aliases:
+  # Main Categories
+  bath:
+    - bathroom-essentials
+    - faucets-and-fittings
+    - kitchen-sinks-and-faucets
+    - sanware-and-flushing-systems
+    - showering-systems
+    - vanities
+
+  furniture:
+    - accent-chair
+    - bar-units
+    - bed
+    - bedside-table
+    - bench
+    - bookshelf
+    - centre-table
+    - console-table
+    - dining-chair
+    - dining-table
+    - living-room-tables
+    - recliner
+    - sectional-sofa
+    - side-table
+    - sofas-and-seating
+    - stool
+    - storage-cabinet
+    - study-table
+
+  lights:
+    - ceiling-lights
+    - chandelier
+    - floor-lamps
+    - garden-lights
+    - gate-lights
+    - pendant-light
+    - table-lamps
+    - wall-lights
+
+  rugs:
+    - handmade-rugs
+
+  furnishing:
+    - fabrics
+    - essentials-and-allied
+
+  # Specific Sub-categories (user-friendly terms)
+  sofas:
+    - sofas-and-seating
+    - sectional-sofa
+
+  chairs:
+    - dining-chair
+    - accent-chair
+
+  tables:
+    - dining-table
+    - centre-table
+    - console-table
+    - side-table
+    - living-room-tables
+    - study-table
+
+  beds:
+    - bed
+
+  storage:
+    - storage-cabinet
+    - bar-units
+    - bookshelf
+
+  lamps:
+    - table-lamps
+    - floor-lamps
+
+  chandeliers:
+    - chandelier
+
+  pendant:
+    - pendant-light
+
+  wall:
+    - wall-lights
+
+  ceiling:
+    - ceiling-lights
+
+  garden:
+    - garden-lights
+
+  gate:
+    - gate-lights
+
+  fabrics:
+    - fabrics
+
+  bathroom:
+    - bathroom-essentials
+    - sanware-and-flushing-systems
+    - vanities
+
+  faucets:
+    - faucets-and-fittings
+    - kitchen-sinks-and-faucets
+
+  shower:
+    - showering-systems
+
+  # Unavailable categories (empty list for proper handling)
+  curtains: [] # Not available in data
+  blinds: [] # Not available in data
+  drapes: [] # Not available in data
+  carpets: [] # Only handmade-rugs available
+  mattresses: [] # Not available in data
+  pillows: [] # Not available in data
+  decor: [] # Not available as separate category

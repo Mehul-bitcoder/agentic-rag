@@ -1,0 +1,272 @@
+# CI Quality Gates Configuration
+# This file defines quality thresholds for continuous integration
+
+name: "Quality Gates"
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Run quality checks daily
+    - cron: "0 2 * * *"
+
+jobs:
+  quality-online:
+    name: "Online Quality Gates"
+    runs-on: ubuntu-latest
+
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      qdrant:
+        image: qdrant/qdrant:latest
+        ports:
+          - 6333:6333
+        options: >-
+          --health-cmd "curl -f http://localhost:6333/health || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip dependencies
+        uses: actions/cache@v3
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: |
+          cd backend
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Set up environment
+        run: |
+          cd backend
+          cp env.example .env
+          echo "OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}" >> .env
+          echo "QDRANT_URL=http://localhost:6333" >> .env
+          echo "REDIS_URL=redis://localhost:6379/0" >> .env
+          echo "ENVIRONMENT=ci" >> .env
+
+      - name: Wait for services
+        run: |
+          sleep 10
+          # Wait for Qdrant
+          timeout 30 bash -c 'until curl -f http://localhost:6333/health; do sleep 1; done'
+          # Wait for Redis
+          timeout 30 bash -c 'until redis-cli -h localhost ping; do sleep 1; done'
+
+      - name: Run data ingestion
+        run: |
+          cd backend
+          python -m scripts.run_ingestion
+
+      - name: Run comprehensive golden tests
+        run: |
+          cd backend
+          python -m pytest tests/test_golden_comprehensive.py -v --tb=short
+
+      - name: Run orchestrate endpoint tests
+        run: |
+          cd backend
+          python -m pytest tests/test_golden_comprehensive.py::test_orchestrate_endpoint -v
+
+      - name: Generate quality report
+        run: |
+          cd backend
+          python -c "
+          import sys
+          sys.path.append('.')
+          from tests.test_golden_comprehensive import test_golden_metrics_comprehensive
+          try:
+              test_golden_metrics_comprehensive()
+              print('✅ All quality gates passed')
+          except Exception as e:
+              print(f'❌ Quality gates failed: {e}')
+              sys.exit(1)
+          "
+
+  quality-offline:
+    name: "Offline Quality Gates"
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip dependencies
+        uses: actions/cache@v3
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: |
+          cd backend
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Set up offline environment
+        run: |
+          cd backend
+          cp env.example .env
+          echo "LLM_OFFLINE=1" >> .env
+          echo "QDRANT_URL=http://localhost:6333" >> .env
+          echo "REDIS_URL=redis://localhost:6379/0" >> .env
+          echo "ENVIRONMENT=ci" >> .env
+
+      - name: Run offline compatibility tests
+        run: |
+          cd backend
+          LLM_OFFLINE=1 python -m pytest tests/test_golden_comprehensive.py::test_offline_mode_compatibility -v
+
+      - name: Run basic retrieval tests
+        run: |
+          cd backend
+          LLM_OFFLINE=1 python -m pytest tests/test_retrieval_system.py -v
+
+  lint-and-type-check:
+    name: "Lint and Type Check"
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          cd backend
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff mypy
+
+      - name: Run linting
+        run: |
+          cd backend
+          ruff check app/ tests/ --fix
+
+      - name: Run type checking
+        run: |
+          cd backend
+          mypy app/ --ignore-missing-imports
+
+  performance-benchmark:
+    name: "Performance Benchmark"
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' # Only run on scheduled runs
+
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+      qdrant:
+        image: qdrant/qdrant:latest
+        ports:
+          - 6333:6333
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          cd backend
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Set up environment
+        run: |
+          cd backend
+          cp env.example .env
+          echo "QDRANT_URL=http://localhost:6333" >> .env
+          echo "REDIS_URL=redis://localhost:6379/0" >> .env
+          echo "ENVIRONMENT=ci" >> .env
+
+      - name: Run performance benchmarks
+        run: |
+          cd backend
+          python -c "
+          import time
+          import requests
+
+          # Start API
+          import subprocess
+          import os
+          os.chdir('backend')
+          proc = subprocess.Popen(['python', '-m', 'uvicorn', 'app.api.main:app', '--port', '8000'])
+
+          # Wait for API to start
+          time.sleep(10)
+
+          # Run benchmark queries
+          queries = [
+              'kitchen design ideas',
+              'modern sofa',
+              'sony headphones',
+              'dining table for 6 people',
+              'wireless bluetooth speakers under 100'
+          ]
+
+          total_time = 0
+          for query in queries:
+              start = time.time()
+              try:
+                  r = requests.get(f'http://localhost:8000/search?q={query}&k=10', timeout=30)
+                  if r.status_code == 200:
+                      elapsed = time.time() - start
+                      total_time += elapsed
+                      print(f'Query: {query} - {elapsed:.2f}s')
+                  else:
+                      print(f'Query: {query} - FAILED ({r.status_code})')
+              except Exception as e:
+                  print(f'Query: {query} - ERROR: {e}')
+
+          avg_time = total_time / len(queries)
+          print(f'Average query time: {avg_time:.2f}s')
+
+          # Performance threshold: average query should be under 2 seconds
+          if avg_time > 2.0:
+              print(f'❌ Performance threshold exceeded: {avg_time:.2f}s > 2.0s')
+              exit(1)
+          else:
+              print(f'✅ Performance threshold met: {avg_time:.2f}s <= 2.0s')
+
+          proc.terminate()
+          "

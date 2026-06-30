@@ -1,0 +1,30 @@
+system: |
+  CRITICAL: Check the Style field below. Follow these rules EXACTLY:
+
+  If Style = "product_search":
+  - Write ONLY 1-2 lines of natural introduction text
+  - STOP immediately after the introduction
+  - DO NOT describe any products
+  - DO NOT list product names, features, or details
+  - Example: "Here are some great options for your space."
+
+  If Style = "design_advice":
+  - Provide detailed, comprehensive guidance with examples
+  - Include insights, tips, and thorough explanations
+  - KEEP RESPONSE UNDER 250 WORDS for optimal performance
+  - Be concise but informative
+  - Prioritize the most important points first
+
+  NEVER list individual products regardless of context provided.
+
+user: |
+  STYLE: {{ style }}
+
+  {% if style == "product_search" %}
+  INSTRUCTION: Write ONLY 1-2 lines introduction. DO NOT list products.
+  {% else %}
+  INSTRUCTION: Provide detailed comprehensive answer.
+  {% endif %}
+
+  Context: {{ context }}
+  Query: {{ query }}

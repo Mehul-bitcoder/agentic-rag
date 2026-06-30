@@ -1,0 +1,302 @@
+# Golden Query Set for Beautiful Homes Agentic RAG Quality Gates
+# This file contains comprehensive test queries for home decor and interior design domain
+# Based on actual Beautiful Homes content and furnishing products
+
+version: "v1"
+description: "Domain-specific golden query set for Beautiful Homes retrieval quality validation"
+
+# Blog Queries - Home Decor & Interior Design Content
+blog_queries:
+  - query: "kitchen design ideas"
+    collection: "blog_chunks_v3"
+    intent: "informational"
+    complexity: "low"
+    must_terms: ["kitchen", "design", "ideas"]
+    expected_entities:
+      concepts: ["kitchen", "design", "ideas"]
+    domain: "blogs"
+
+  - query: "modular kitchen design"
+    collection: "blog_chunks_v3"
+    intent: "informational"
+    complexity: "medium"
+    must_terms: ["modular", "kitchen", "design"]
+    expected_entities:
+      concepts: ["modular kitchen", "design"]
+    domain: "blogs"
+
+  - query: "small kitchen design ideas"
+    collection: "blog_chunks_v3"
+    intent: "informational"
+    complexity: "medium"
+    must_terms: ["small", "kitchen", "design", "ideas"]
+    expected_entities:
+      concepts: ["small kitchen", "design", "ideas"]
+    domain: "blogs"
+
+  - query: "living room design ideas"
+    collection: "blog_chunks_v3"
+    intent: "informational"
+    complexity: "low"
+    must_terms: ["living", "room", "design", "ideas"]
+    expected_entities:
+      concepts: ["living room", "design", "ideas"]
+    domain: "blogs"
+
+  - query: "luxury living room design"
+    collection: "blog_chunks_v3"
+    intent: "informational"
+    complexity: "medium"
+    must_terms: ["luxury", "living", "room", "design"]
+    expected_entities:
+      concepts: ["luxury", "living room", "design"]
+    domain: "blogs"
+
+  - query: "bedroom design ideas"
+    collection: "blog_chunks_v3"
+    intent: "informational"
+    complexity: "low"
+    must_terms: ["bedroom", "design", "ideas"]
+    expected_entities:
+      concepts: ["bedroom", "design", "ideas"]
+    domain: "blogs"
+
+  - query: "modern bedroom design"
+    collection: "blog_chunks_v3"
+    intent: "informational"
+    complexity: "medium"
+    must_terms: ["modern", "bedroom", "design"]
+    expected_entities:
+      concepts: ["modern", "bedroom", "design"]
+    domain: "blogs"
+
+  - query: "bathroom renovation ideas"
+    collection: "blog_chunks_v3"
+    intent: "informational"
+    complexity: "medium"
+    must_terms: ["bathroom", "renovation", "ideas"]
+    expected_entities:
+      concepts: ["bathroom", "renovation", "ideas"]
+    domain: "blogs"
+
+  - query: "wardrobe design ideas"
+    collection: "blog_chunks_v3"
+    intent: "informational"
+    complexity: "medium"
+    must_terms: ["wardrobe", "design", "ideas"]
+    expected_entities:
+      concepts: ["wardrobe", "design", "ideas"]
+    domain: "blogs"
+
+  - query: "false ceiling design ideas"
+    collection: "blog_chunks_v3"
+    intent: "informational"
+    complexity: "medium"
+    must_terms: ["false", "ceiling", "design", "ideas"]
+    expected_entities:
+      concepts: ["false ceiling", "design", "ideas"]
+    domain: "blogs"
+
+  - query: "vastu tips for home"
+    collection: "blog_chunks_v3"
+    intent: "informational"
+    complexity: "medium"
+    must_terms: ["vastu", "tips", "home"]
+    expected_entities:
+      concepts: ["vastu", "tips", "home"]
+    domain: "blogs"
+
+  - query: "color combination for living room"
+    collection: "blog_chunks_v3"
+    intent: "informational"
+    complexity: "medium"
+    must_terms: ["color", "combination", "living", "room"]
+    expected_entities:
+      concepts: ["color combination", "living room"]
+    domain: "blogs"
+
+# Product Queries - Furnishing Products
+product_queries:
+  - query: "fabric for curtains"
+    collection: "products_v3"
+    intent: "transactional"
+    complexity: "low"
+    must_terms: ["fabric", "curtains"]
+    expected_entities:
+      products: ["fabric"]
+      categories: ["furnishing"]
+      end_use: ["drapery"]
+    domain: "products"
+
+  - query: "ador brand fabrics"
+    collection: "products_v3"
+    intent: "transactional"
+    complexity: "medium"
+    must_terms: ["ador", "fabrics"]
+    expected_entities:
+      brands: ["ador"]
+      products: ["fabrics"]
+      categories: ["furnishing"]
+    domain: "products"
+
+  - query: "sabyasachi for nilaya fabrics"
+    collection: "products_v3"
+    intent: "transactional"
+    complexity: "medium"
+    must_terms: ["sabyasachi", "nilaya", "fabrics"]
+    expected_entities:
+      brands: ["sabyasachi for nilaya"]
+      products: ["fabrics"]
+      categories: ["furnishing"]
+    domain: "products"
+
+  - query: "upholstery fabric"
+    collection: "products_v3"
+    intent: "transactional"
+    complexity: "medium"
+    must_terms: ["upholstery", "fabric"]
+    expected_entities:
+      products: ["fabric"]
+      categories: ["furnishing"]
+      end_use: ["upholstery"]
+    domain: "products"
+
+  - query: "blinds fabric"
+    collection: "products_v3"
+    intent: "transactional"
+    complexity: "medium"
+    must_terms: ["blinds", "fabric"]
+    expected_entities:
+      products: ["fabric"]
+      categories: ["furnishing"]
+      end_use: ["blinds"]
+    domain: "products"
+
+  - query: "polyester cotton fabric"
+    collection: "products_v3"
+    intent: "transactional"
+    complexity: "high"
+    must_terms: ["polyester", "cotton", "fabric"]
+    expected_entities:
+      products: ["fabric"]
+      categories: ["furnishing"]
+      materials: ["polyester", "cotton"]
+    domain: "products"
+
+  - query: "texture fabric"
+    collection: "products_v3"
+    intent: "transactional"
+    complexity: "medium"
+    must_terms: ["texture", "fabric"]
+    expected_entities:
+      products: ["fabric"]
+      categories: ["furnishing"]
+      pattern: ["texture"]
+    domain: "products"
+
+  - query: "drapery fabric under 1000"
+    collection: "products_v3"
+    intent: "transactional"
+    complexity: "high"
+    must_terms: ["drapery", "fabric"]
+    expected_entities:
+      products: ["fabric"]
+      categories: ["furnishing"]
+      end_use: ["drapery"]
+    domain: "products"
+
+# Mixed Domain Queries - Design + Products
+mixed_queries:
+  - query: "kitchen cabinet design and materials"
+    collection: "blog_chunks_v3"
+    intent: "mixed"
+    complexity: "high"
+    must_terms: ["kitchen", "cabinet", "design", "materials"]
+    expected_entities:
+      concepts: ["kitchen cabinet", "design", "materials"]
+    domain: "mixed"
+
+  - query: "living room furniture and decor ideas"
+    collection: "blog_chunks_v3"
+    intent: "mixed"
+    complexity: "high"
+    must_terms: ["living", "room", "furniture", "decor", "ideas"]
+    expected_entities:
+      concepts: ["living room", "furniture", "decor", "ideas"]
+    domain: "mixed"
+
+  - query: "bedroom wardrobe design and organization"
+    collection: "blog_chunks_v3"
+    intent: "mixed"
+    complexity: "high"
+    must_terms: ["bedroom", "wardrobe", "design", "organization"]
+    expected_entities:
+      concepts: ["bedroom", "wardrobe", "design", "organization"]
+    domain: "mixed"
+
+# Complex Multi-faceted Queries
+complex_queries:
+  - query: "modern vs traditional kitchen design styles"
+    collection: "blog_chunks_v3"
+    intent: "comparative"
+    complexity: "high"
+    must_terms: ["modern", "traditional", "kitchen", "design", "styles"]
+    expected_entities:
+      concepts: ["modern", "traditional", "kitchen design", "styles"]
+    domain: "blogs"
+
+  - query: "small space home design solutions"
+    collection: "blog_chunks_v3"
+    intent: "informational"
+    complexity: "high"
+    must_terms: ["small", "space", "home", "design", "solutions"]
+    expected_entities:
+      concepts: ["small space", "home design", "solutions"]
+    domain: "blogs"
+
+  - query: "budget friendly home interior design tips"
+    collection: "blog_chunks_v3"
+    intent: "informational"
+    complexity: "high"
+    must_terms: ["budget", "friendly", "home", "interior", "design", "tips"]
+    expected_entities:
+      concepts: ["budget friendly", "home interior", "design", "tips"]
+    domain: "blogs"
+
+  - query: "indian home design trends 2024"
+    collection: "blog_chunks_v3"
+    intent: "informational"
+    complexity: "high"
+    must_terms: ["indian", "home", "design", "trends"]
+    expected_entities:
+      concepts: ["indian", "home design", "trends"]
+    domain: "blogs"
+
+# Quality Gates Configuration
+quality_gates:
+  ndcg_at_10:
+    threshold: 0.30
+    description: "Minimum average NDCG@10 across all queries"
+  mrr_at_10:
+    threshold: 0.20
+    description: "Minimum average MRR@10 across all queries"
+  domain_specific:
+    blogs:
+      ndcg_threshold: 0.25
+      mrr_threshold: 0.15
+    products:
+      ndcg_threshold: 0.35
+      mrr_threshold: 0.25
+    mixed:
+      ndcg_threshold: 0.30
+      mrr_threshold: 0.20
+  complexity_specific:
+    low:
+      ndcg_threshold: 0.40
+      mrr_threshold: 0.30
+    medium:
+      ndcg_threshold: 0.30
+      mrr_threshold: 0.20
+    high:
+      ndcg_threshold: 0.25
+      mrr_threshold: 0.15
